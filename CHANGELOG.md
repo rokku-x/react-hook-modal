@@ -1,5 +1,11 @@
 # @rokku-x/react-hook-modal
 
+## 0.11.0
+
+### Minor Changes
+
+- 5144c6f: feat(modal): add exclusive modal boundaries in stacked render mode
+
 ## 0.10.4
 
 ### Patch Changes
