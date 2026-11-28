@@ -3,7 +3,15 @@
 import { useCallback, useEffect, useRef, useMemo } from "react";
 import { RenderMode, useBaseModalInternal } from "@/hooks/useBaseModal";
 import { createPortal } from "react-dom";
+import type { ModalEntry } from "@/types/modal";
 import "./BaseModalRenderer.css";
+
+const getExclusiveBoundaryIndex = (entries: [string, ModalEntry][]) => {
+    for (let i = entries.length - 1; i >= 0; i--) {
+        if (entries[i][1][2]?.exclusive) return i;
+    }
+    return -1;
+};
 
 /**
  * Renders the modal container for the application.
@@ -158,11 +166,32 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
             return renderModalWindow(modalId, modal, isDynamic, true);
         }
 
-        return modalStackEntries.map(([modalId, [modal, isDynamic]]) => {
-            const isActive = modalId === activeModalId;
+        return modalStackEntries.map(([modalId, [modal, isDynamic]], index) => {
+            const isActive = renderMode === RenderMode.STACKED || modalId === activeModalId;
 
             if (renderMode === RenderMode.CURRENT_HIDDEN_STACK) {
                 return renderModalWindow(modalId, modal, isDynamic, isActive, { visibility: isActive ? 'visible' : 'hidden' }, 'modal-window');
+            }
+
+            if (renderMode === RenderMode.STACKED) {
+                const boundary = getExclusiveBoundaryIndex(modalStackEntries);
+                const isHidden = boundary >= 0 && index < boundary;
+
+                if (isHidden) {
+                    return renderModalWindow(modalId, modal, isDynamic, false, {
+                        visibility: 'hidden',
+                        zIndex: index + 1,
+                    });
+                }
+
+                const visibleStart = boundary >= 0 ? boundary : 0;
+                const visibleIndex = index - visibleStart;
+                const visibleCount = modalStackEntries.length - visibleStart;
+                const offset = visibleIndex === visibleCount - 1 ? 0 : -(visibleCount - visibleIndex - 1) * 24;
+                return renderModalWindow(modalId, modal, isDynamic, isActive, {
+                    transform: `translate(${offset}px, ${offset}px)`,
+                    zIndex: index + 1,
+                });
             }
 
             return renderModalWindow(modalId, modal, isDynamic, isActive);

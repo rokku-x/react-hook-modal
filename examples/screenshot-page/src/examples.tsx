@@ -269,4 +269,29 @@ export function Example10() {
   return null
 }
 
-export default { Example1, Example2, Example3, Example4, Example5, Example6, Example7, Example8, Example9, Example10 };
+export function Example11() {
+  const [showRegular, closeRegular] = useStaticModal()
+  const [showExclusive, closeExclusive] = useStaticModal({ exclusive: true })
+
+  useEffect(() => {
+    showRegular(
+      <ModalBackdrop>
+        <ModalWindow style={{ padding: '20px', background: 'white', borderRadius: '8px', maxWidth: '400px' }}>
+          <h2>Regular Modal</h2>
+          <button onClick={() => showExclusive(
+            <ModalBackdrop>
+              <ModalWindow style={{ padding: '20px', background: '#f0f0f0', borderRadius: '8px', maxWidth: '400px' }}>
+                <h2>Exclusive Modal</h2>
+                <button onClick={closeExclusive}>Close Exclusive</button>
+              </ModalWindow>
+            </ModalBackdrop>
+          )}>Open Exclusive</button>
+          <button onClick={closeRegular}>Close Regular</button>
+        </ModalWindow>
+      </ModalBackdrop>
+    )
+  }, [])
+  return null
+}
+
+export default { Example1, Example2, Example3, Example4, Example5, Example6, Example7, Example8, Example9, Example10, Example11 };

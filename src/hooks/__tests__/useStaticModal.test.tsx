@@ -264,6 +264,22 @@ describe('useStaticModal', () => {
         expect(b1.current.currentModalId).toBe(s1.current[4])
         expect(b2.current.currentModalId).toBeUndefined()
     })
+
+    it('should use the hook exclusive default and per-call override', () => {
+        const { result } = renderHook(() => useStaticModal({ exclusive: true }))
+        const { result: baseResult } = renderHook(() => useBaseModalInternal())
+        const [showModal] = result.current
+
+        act(() => {
+            showModal('Exclusive')
+        })
+        expect(baseResult.current.modalStackMap.get(result.current[4])).toEqual(['Exclusive', false, { exclusive: true }])
+
+        act(() => {
+            showModal('Regular', 'regular-id', { exclusive: false })
+        })
+        expect(baseResult.current.modalStackMap.get('regular-id')).toEqual(['Regular', false, { exclusive: false }])
+    })
 })
 
 describe('useStaticModal - Negative Tests', () => {

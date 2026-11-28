@@ -185,13 +185,14 @@ Hook for displaying static modal content (content set when the modal is opened).
 | Parameter | Type | Default | Description |
 |---|---|---|---|
 | `element` | `AcceptableElement` | `undefined` | Default content to display if `showModal` is called without arguments |
+| `exclusive` | `boolean` | `false` | Default exclusivity for modals shown by this hook |
 
 > 💡 Tip: You can now open multiple instances from a single `useStaticModal` hook by passing a custom id or `true` to `showModal`. Passing the same custom id will update/replace that instance instead of creating a new one.
 
 #### Overloads & instance control
 
-- `showModal(el?: AcceptableElement, id?: string)` — Open or target a named instance. Passing the same `id` will update/replace that instance.
-- `showModal(el?: AcceptableElement, createNew?: boolean)` — Pass `true` to create a new unique instance each call. Omit or pass `false` to use the hook's own (single) id.
+- `showModal(el?: AcceptableElement, id?: string, options?: ModalOptions)` — Open or target a named instance.
+- `showModal(el?: AcceptableElement, createNew?: boolean, options?: ModalOptions)` — Pass `true` to create a new unique instance each call.
 
 Examples:
 
@@ -232,6 +233,19 @@ If you used the old return signature or relied on `showModal` returning a close 
 ```
 
 The new overloads also allow opening multiple live static instances via custom ids or `true` for one-off instances.
+
+### Exclusive modals
+
+Set `exclusive: true` to hide and deactivate every modal beneath the exclusive modal in `STACKED` mode. Hidden modals remain mounted and become visible again when the exclusive boundary closes.
+
+```tsx
+const [showExclusive] = useStaticModal()
+showExclusive(<div>Exclusive content</div>, 'exclusive-modal', { exclusive: true })
+
+const [renderExclusive, showExclusiveDynamic] = useDynamicModal({ exclusive: true })
+showExclusiveDynamic()
+showExclusiveDynamic({ exclusive: false })
+```
 
 ### useDynamicModal
 

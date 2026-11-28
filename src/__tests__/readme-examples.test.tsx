@@ -233,6 +233,24 @@ function StyledModalExample() {
     )
 }
 
+function ExclusiveModalExample() {
+    const [showRegular, closeRegular] = useStaticModal()
+    const [showExclusive, closeExclusive] = useStaticModal({ exclusive: true })
+
+    return (
+        <>
+            <button onClick={() => showRegular(
+                <div>
+                    <h2>Regular Modal</h2>
+                    <button onClick={() => showExclusive(<div><h2>Exclusive Modal</h2></div>, 'exclusive')}>Open Exclusive</button>
+                    <button onClick={closeRegular}>Close Regular</button>
+                </div>
+            )}>Open Regular</button>
+            <button onClick={closeExclusive}>Close Exclusive</button>
+        </>
+    )
+}
+
 describe('README Examples', () => {
     it('Example 1: Basic Static Modal shows and closes', async () => {
         render(<><BasicModalExample /><BaseModalRenderer /></>)
@@ -329,5 +347,16 @@ describe('README Examples', () => {
         const win = document.body.querySelector('.modal-instance') as HTMLElement
         expect(win).toBeTruthy()
         expect(win.className).toMatch(/custom-modal-window/)
+    })
+
+    it('Exclusive Modal hides the regular modal beneath it', async () => {
+        render(<><ExclusiveModalExample /><BaseModalRenderer renderMode={RenderMode.STACKED} /></>)
+        await userEvent.click(screen.getByText('Open Regular'))
+        await userEvent.click(screen.getByText('Open Exclusive'))
+
+        const regular = screen.getByText('Regular Modal').closest('.modal-instance') as HTMLElement
+        expect(regular).toHaveAttribute('inert')
+        expect(regular).toHaveAttribute('aria-hidden', 'true')
+        expect(screen.getByText('Exclusive Modal')).toBeTruthy()
     })
 })

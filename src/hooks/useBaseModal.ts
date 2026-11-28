@@ -5,7 +5,7 @@ import { RenderMode } from '../types/modal'
 import type { BaseModalStoreInstance, Store } from '../store/modal'
 import type { ModalStackMapType } from '../types/modal'
 export { RenderMode } from '../types/modal'
-export type { AcceptableElement, ModalEntry } from '../types/modal'
+export type { AcceptableElement, ModalEntry, ModalOptions } from '../types/modal'
 
 export type useBaseModalOptions = {
     rendererId?: string
