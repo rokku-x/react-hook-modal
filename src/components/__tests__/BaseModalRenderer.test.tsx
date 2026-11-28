@@ -8,25 +8,6 @@ import useStaticModal from '@/hooks/useStaticModal'
 
 const makeRendererId = () => `renderer-${Math.random().toString(36).slice(2, 8)}`
 
-// Test component that uses BaseModalRenderer and useStaticModal
-function TestComponent({ rendererId }: { rendererId?: string }) {
-    const [showModal, closeModal] = useStaticModal({ rendererId })
-
-    return (
-        <div>
-            <button onClick={() => showModal(
-                <div data-testid="modal-content">
-                    <h2>Test Modal</h2>
-                    <button onClick={closeModal}>Close Modal</button>
-                </div>
-            )}>
-                Open Modal
-            </button>
-            <BaseModalRenderer id={rendererId} renderMode={RenderMode.STACKED} />
-        </div>
-    )
-}
-
 describe('BaseModalRenderer', () => {
     beforeEach(() => {
         document.body.innerHTML = ''
@@ -129,12 +110,67 @@ describe('BaseModalRenderer', () => {
 
     it('should render modals in STACKED mode', async () => {
         const rendererId = makeRendererId()
-        render(<TestComponent rendererId={rendererId} />)
 
-        const openButton = screen.getByText('Open Modal')
-        await userEvent.click(openButton)
+        function StackedTest() {
+            const [showModal] = useStaticModal({ rendererId })
 
-        expect(screen.getByTestId('modal-content')).toBeTruthy()
+            return (
+                <div>
+                    <button onClick={() => showModal(<div data-testid="stacked-modal-1">Modal 1</div>, 'stacked-modal-1')}>Open Modal 1</button>
+                    <button onClick={() => showModal(<div data-testid="stacked-modal-2">Modal 2</div>, 'stacked-modal-2')}>Open Modal 2</button>
+                    <BaseModalRenderer id={rendererId} renderMode={RenderMode.STACKED} />
+                </div>
+            )
+        }
+
+        render(<StackedTest />)
+
+        await userEvent.click(screen.getByText('Open Modal 1'))
+        await userEvent.click(screen.getByText('Open Modal 2'))
+
+        expect(screen.getByTestId('stacked-modal-1')).toBeTruthy()
+        expect(screen.getByTestId('stacked-modal-2')).toBeTruthy()
+
+        const modal1 = screen.getByTestId('stacked-modal-1').closest('.modal-instance') as HTMLElement
+        const modal2 = screen.getByTestId('stacked-modal-2').closest('.modal-instance') as HTMLElement
+
+        expect(modal1).not.toHaveAttribute('inert')
+        expect(modal1).toHaveAttribute('aria-hidden', 'false')
+        expect(modal2).not.toHaveAttribute('inert')
+        expect(modal2).toHaveAttribute('aria-hidden', 'false')
+    })
+
+    it('should hide only modals beneath the topmost exclusive modal', () => {
+        const rendererId = makeRendererId()
+        render(<BaseModalRenderer id={rendererId} renderMode={RenderMode.STACKED} />)
+        const { result } = renderHook(() => useBaseModalInternal({ rendererId }))
+
+        act(() => {
+            result.current.store.getState().actions.pushModal('regular', <div data-testid="exclusive-regular">Regular</div>)
+            result.current.store.getState().actions.pushModal('exclusive', <div data-testid="exclusive-main">Exclusive</div>, false, { exclusive: true })
+            result.current.store.getState().actions.pushModal('above', <div data-testid="exclusive-above">Above</div>)
+        })
+
+        const regular = screen.getByTestId('exclusive-regular').closest('.modal-instance') as HTMLElement
+        const exclusive = screen.getByTestId('exclusive-main').closest('.modal-instance') as HTMLElement
+        const above = screen.getByTestId('exclusive-above').closest('.modal-instance') as HTMLElement
+
+        expect(regular).toHaveStyle({ visibility: 'hidden' })
+        expect(regular).toHaveAttribute('inert')
+        expect(regular).toHaveAttribute('aria-hidden', 'true')
+        expect(exclusive).not.toHaveAttribute('inert')
+        expect(exclusive).toHaveAttribute('aria-hidden', 'false')
+        expect(above).not.toHaveAttribute('inert')
+        expect(above).toHaveAttribute('aria-hidden', 'false')
+        expect(exclusive.style.transform).toBe('translate(-24px, -24px)')
+        expect(above.style.transform).toBe('translate(0px, 0px)')
+
+        act(() => {
+            result.current.store.getState().actions.popModal('exclusive')
+        })
+
+        expect(regular).not.toHaveAttribute('inert')
+        expect(regular).not.toHaveStyle({ visibility: 'hidden' })
     })
 
     it('should render only the active modal in CURRENT_ONLY mode', async () => {
@@ -233,6 +269,22 @@ describe('BaseModalRenderer', () => {
         })
         expect(r1.current.currentModalId).toBe('m1')
         expect(r2.current.currentModalId).toBeUndefined()
+    })
+
+    it('should isolate exclusive boundaries by renderer id', () => {
+        render(<div><BaseModalRenderer id="exclusive-r1" /><BaseModalRenderer id="exclusive-r2" /></div>)
+        const { result: r1 } = renderHook(() => useBaseModalInternal({ rendererId: 'exclusive-r1' }))
+        const { result: r2 } = renderHook(() => useBaseModalInternal({ rendererId: 'exclusive-r2' }))
+
+        act(() => {
+            r1.current.store.getState().actions.pushModal('regular-r1', <div data-testid="regular-r1">Regular R1</div>)
+            r1.current.store.getState().actions.pushModal('exclusive-r1', <div data-testid="exclusive-r1-modal">Exclusive R1</div>, false, { exclusive: true })
+            r2.current.store.getState().actions.pushModal('regular-r2', <div data-testid="regular-r2">Regular R2</div>)
+        })
+
+        expect(screen.getByTestId('regular-r1').closest('.modal-instance')).toHaveAttribute('inert')
+        expect(screen.queryByTestId('regular-r2')).toBeTruthy()
+        expect(screen.getByTestId('regular-r2').closest('.modal-instance')).not.toHaveAttribute('inert')
     })
 
     it('should handle responsive props', () => {

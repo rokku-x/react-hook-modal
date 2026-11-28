@@ -40,7 +40,7 @@ describe('useBaseModal', () => {
 
         const internal = renderHook(() => useBaseModalInternal())
         expect(internal.result.current.modalStackMap.size).toBe(1)
-        expect(internal.result.current.modalStackMap.get('modal-1')).toEqual(['Test Content', false])
+        expect(internal.result.current.modalStackMap.get('modal-1')).toEqual(['Test Content', false, { exclusive: false }])
     })
 
     it('should pop modal from stack', () => {
@@ -71,7 +71,7 @@ describe('useBaseModal', () => {
             result.current.updateModal('modal-1', 'Updated Content')
         })
 
-        expect(result.current.getModal('modal-1')).toEqual(['Updated Content', false])
+        expect(result.current.getModal('modal-1')).toEqual(['Updated Content', false, { exclusive: false }])
     })
 
     it('should get modal by id', () => {
@@ -82,7 +82,7 @@ describe('useBaseModal', () => {
         })
 
         const modal = result.current.getModal('modal-1')
-        expect(modal).toEqual(['Test Content', false])
+        expect(modal).toEqual(['Test Content', false, { exclusive: false }])
     })
 
     it('should return undefined for non-existent modal', () => {
@@ -117,7 +117,49 @@ describe('useBaseModal', () => {
         })
 
         const modal = result.current.getModal('modal-1')
-        expect(modal).toEqual(['Content', true])
+        expect(modal).toEqual(['Content', true, { exclusive: false }])
+    })
+
+    it('should record exclusive options', () => {
+        const { result } = renderHook(() => useBaseModal())
+
+        act(() => {
+            result.current.pushModal('exclusive-modal', 'Exclusive', false, { exclusive: true })
+        })
+
+        expect(result.current.getModal('exclusive-modal')).toEqual(['Exclusive', false, { exclusive: true }])
+    })
+
+    it('should default new modals to non-exclusive', () => {
+        const { result } = renderHook(() => useBaseModal())
+
+        act(() => {
+            result.current.pushModal('regular-modal', 'Regular')
+        })
+
+        expect(result.current.getModal('regular-modal')).toEqual(['Regular', false, { exclusive: false }])
+    })
+
+    it('should keep exclusive flag when pushing an existing id', () => {
+        const { result } = renderHook(() => useBaseModal())
+
+        act(() => {
+            result.current.pushModal('modal-1', 'Initial', false, { exclusive: true })
+            result.current.pushModal('modal-1', 'Ignored', false, { exclusive: false })
+        })
+
+        expect(result.current.getModal('modal-1')).toEqual(['Initial', false, { exclusive: true }])
+    })
+
+    it('should preserve exclusive flag when updating modal content', () => {
+        const { result } = renderHook(() => useBaseModal())
+
+        act(() => {
+            result.current.pushModal('modal-1', 'Initial', false, { exclusive: true })
+            result.current.updateModal('modal-1', 'Updated')
+        })
+
+        expect(result.current.getModal('modal-1')).toEqual(['Updated', false, { exclusive: true }])
     })
 
     it('should get modal order index', () => {
