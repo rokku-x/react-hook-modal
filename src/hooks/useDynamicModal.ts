@@ -1,16 +1,17 @@
 'use client'
 
-import { useRef, ReactNode, useId, useState, useEffect, createElement } from "react";
+import { useRef, ReactNode, useId, useState, useEffect, createElement, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import useBaseModal from "@/hooks/useBaseModal";
 import { RenderMode } from "@/types/modal";
-export type { AcceptableElement, ModalEntry } from '../types/modal'
+import type { ModalOptions } from "@/types/modal";
+export type { AcceptableElement, ModalEntry, ModalOptions } from '../types/modal'
 export { RenderMode };
 
 /** Function returned by `useDynamicModal` to render content inside the modal window via a portal. */
 export type RenderModalElementFn = (el: ReactNode) => ReactNode;
 /** Function returned by `useDynamicModal` to open the modal. Returns the modal id string. */
-export type ShowDynamicModalFn = () => string;
+export type ShowDynamicModalFn = (options?: ModalOptions | MouseEvent<HTMLElement>) => string;
 /** Function returned by `useDynamicModal` to close the modal. */
 export type CloseDynamicModalFn = () => boolean;
 /** Function returned by `useDynamicModal` to focus the modal to foreground. */
@@ -20,6 +21,8 @@ export type UseDynamicModalReturn = [RenderModalElementFn, ShowDynamicModalFn, C
 /** Options for `useDynamicModal`. */
 export type UseDynamicModalOptions = {
     rendererId?: string;
+    /** Default exclusivity for modals shown by this hook. */
+    exclusive?: boolean;
 }
 
 /**
@@ -38,7 +41,7 @@ export type UseDynamicModalOptions = {
  *   {render(<div><button onClick={close}>Close</button></div>)}
  * </>)
  */
-export default function useDynamicModal({ rendererId }: UseDynamicModalOptions = {}): UseDynamicModalReturn {
+export default function useDynamicModal({ rendererId, exclusive: hookExclusive = false }: UseDynamicModalOptions = {}): UseDynamicModalReturn {
     const id: string = useId();
     const { pushModal, popModal, focusModal, getModalWindowRef, currentModalId } = useBaseModal({ rendererId });
     const [, setRerender] = useState(0);
@@ -57,8 +60,11 @@ export default function useDynamicModal({ rendererId }: UseDynamicModalOptions =
         );
     }
 
-    const showModal = () => {
-        return pushModal(id, null, true);
+    const showModal: ShowDynamicModalFn = (options) => {
+        const exclusive = options && 'exclusive' in options
+            ? options.exclusive ?? hookExclusive ?? false
+            : hookExclusive ?? false;
+        return pushModal(id, null, true, { exclusive });
     }
 
     const closeModal = () => {

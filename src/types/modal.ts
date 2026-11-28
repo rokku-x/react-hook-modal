@@ -21,7 +21,15 @@ export type RenderMode = (typeof RenderMode)[keyof typeof RenderMode];
 export type AcceptableElement = ReactNode | (() => ReactNode);
 
 /**
- * A single modal stack entry: `[content, isDynamic]`.
+ * Options for controlling modal behavior.
  */
-export type ModalEntry = [AcceptableElement | null, boolean];
+export type ModalOptions = {
+    /** When true, modals beneath this modal are hidden in STACKED render mode. */
+    exclusive?: boolean
+}
+
+/**
+ * A single modal stack entry: `[content, isDynamic, options]`.
+ */
+export type ModalEntry = [AcceptableElement | null, boolean, ModalOptions?];
 export type ModalStackMapType = Map<string, ModalEntry>;

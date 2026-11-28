@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest'
 import { renderHook, act, render } from '@testing-library/react'
 import useDynamicModal from '../useDynamicModal'
-import useBaseModal from '@/hooks/useBaseModal'
+import useBaseModal, { useBaseModalInternal } from '@/hooks/useBaseModal'
 import BaseModalRenderer from '@/components/BaseModalRenderer'
 
 describe('useDynamicModal', () => {
@@ -205,6 +205,33 @@ describe('useDynamicModal', () => {
         const { result: b2 } = renderHook(() => useBaseModal({ rendererId: 'r2' }))
         expect(b1.current.currentModalId).toBe(d1.current[4])
         expect(b2.current.currentModalId).toBeUndefined()
+    })
+
+    it('should use the hook exclusive default and per-call override', () => {
+        const { result } = renderHook(() => useDynamicModal({ exclusive: true }))
+        const { result: baseResult } = renderHook(() => useBaseModalInternal())
+        const [, showModal] = result.current
+
+        act(() => {
+            showModal()
+        })
+        expect(baseResult.current.modalStackMap.get(result.current[4])).toEqual([null, true, { exclusive: true }])
+
+        act(() => {
+            showModal({ exclusive: false })
+        })
+        expect(baseResult.current.modalStackMap.get(result.current[4])).toEqual([null, true, { exclusive: true }])
+    })
+
+    it('should treat a React event as no options and use the hook default', () => {
+        const { result } = renderHook(() => useDynamicModal({ exclusive: true }))
+        const { result: baseResult } = renderHook(() => useBaseModalInternal())
+        const [, showModal] = result.current
+
+        act(() => {
+            showModal({} as React.MouseEvent<HTMLElement>)
+        })
+        expect(baseResult.current.modalStackMap.get(result.current[4]?.toString())).toEqual([null, true, { exclusive: true }])
     })
 })
 

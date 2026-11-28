@@ -2,7 +2,7 @@
 
 import { create } from 'zustand'
 import { RenderMode } from '../types/modal'
-import type { AcceptableElement, ModalEntry, ModalStackMapType } from '../types/modal'
+import type { AcceptableElement, ModalEntry, ModalOptions, ModalStackMapType } from '../types/modal'
 
 export interface Store {
     isMounted: boolean;
@@ -18,9 +18,10 @@ export interface Store {
          * @param modalId Unique modal ID. Defaults to `useId()` if omitted.
          * @param el Modal content; for dynamic modals pass `null` and render via portal.
          * @param isDynamic Set `true` for dynamic modals.
+         * @param options Optional modal behavior, including `exclusive`.
          * @returns The modal ID.
          */
-        pushModal: (modalId: string, el: AcceptableElement, isDynamic?: boolean) => string;
+        pushModal: (modalId: string, el: AcceptableElement, isDynamic?: boolean, options?: ModalOptions) => string;
         /** Removes a modal by ID; returns `true` if found. */
         popModal: (modalId: string) => boolean;
         /** Retrieves a modal entry `[content, isDynamic]` by ID. */
@@ -57,7 +58,7 @@ function createStore(instanceId: string = "default") {
             setRenderMode: (mode: RenderMode) => set({ renderMode: mode }),
         },
         actions: {
-            pushModal: (modalId: string | undefined, el: AcceptableElement, isDynamic: boolean = false) => {
+            pushModal: (modalId: string | undefined, el: AcceptableElement, isDynamic: boolean = false, options?: ModalOptions) => {
                 modalId = modalId ?? Math.random().toString(36).substring(2, 6);
                 if (!get().isMounted) console.warn("BaseModalRenderer must be mounted before using. Please add <BaseModalRenderer /> to your component tree.");
                 const modal = get().modalStackMap.get(modalId);
@@ -66,7 +67,7 @@ function createStore(instanceId: string = "default") {
                     return modalId;
                 }
                 set((state) => {
-                    let item: [AcceptableElement | null, boolean] = [el, isDynamic];
+                    const item: ModalEntry = [el, isDynamic, { exclusive: options?.exclusive === true }];
                     const newMap = new Map(state.modalStackMap);
                     newMap.set(modalId, item);
                     return { modalStackMap: newMap, currentModalId: modalId };

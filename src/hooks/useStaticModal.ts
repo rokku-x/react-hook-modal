@@ -3,12 +3,13 @@
 import { useId } from "react";
 import useBaseModal, { AcceptableElement, RenderMode } from "@/hooks/useBaseModal";
 import { randomId } from "@/utils/utils";
+import type { ModalOptions } from "@/types/modal";
 export { RenderMode };
-export type { AcceptableElement, ModalEntry } from '../types/modal'
+export type { AcceptableElement, ModalEntry, ModalOptions } from '../types/modal'
 
 interface ShowModalFnOverLoad {
-    (el?: AcceptableElement, stack?: boolean): string,
-    (el?: AcceptableElement, id?: string): string
+    (el?: AcceptableElement, stack?: boolean, options?: ModalOptions): string,
+    (el?: AcceptableElement, id?: string, options?: ModalOptions): string
 }
 
 interface CloseModalFnOverLoad {
@@ -29,6 +30,8 @@ export type UseStaticModalReturn = [ShowModalFn, CloseModalFn, FocusStaticModalF
 export type UseStaticModalOptions = {
     element?: AcceptableElement;
     rendererId?: string;
+    /** Default exclusivity for modals shown by this hook. */
+    exclusive?: boolean;
 }
 /**
  * Hook for displaying static modal content.
@@ -42,13 +45,14 @@ export type UseStaticModalOptions = {
  * const [show, close, focus, updateModalContent, id] = useStaticModal()
  * <button onClick={() => show(<div>Hi</div>)}>Open</button>
  */
-export default function useStaticModal({ element, rendererId }: UseStaticModalOptions = {}): UseStaticModalReturn {
+export default function useStaticModal({ element, rendererId, exclusive: hookExclusive = false }: UseStaticModalOptions = {}): UseStaticModalReturn {
     const id: string = useId();
     const { pushModal, popModal, updateModal, focusModal } = useBaseModal({ rendererId });
 
-    const showModal: ShowModalFn = (el?: AcceptableElement, sId: boolean | string = id) => {
+    const showModal: ShowModalFn = (el?: AcceptableElement, sId: boolean | string = id, options?: ModalOptions) => {
         let instanceId = typeof sId === "string" ? sId : sId === true ? randomId(4) : id;
-        pushModal(instanceId, typeof el === "function" || (el as any)?.$$typeof !== undefined ? el : element, false);
+        const exclusive = options?.exclusive ?? hookExclusive ?? false;
+        pushModal(instanceId, el !== undefined ? el : element, false, { exclusive });
         return instanceId;
     }
 
