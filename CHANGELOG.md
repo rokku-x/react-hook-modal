@@ -1,5 +1,11 @@
 # @rokku-x/react-hook-modal
 
+## 0.11.1
+
+### Patch Changes
+
+- 7a98046: fix(BaseModalRenderer): remove unnecessary transform styles for exclusive modals in tests
+
 ## 0.11.0
 
 ### Minor Changes
