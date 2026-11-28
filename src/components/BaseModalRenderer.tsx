@@ -184,12 +184,7 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
                     });
                 }
 
-                const visibleStart = boundary >= 0 ? boundary : 0;
-                const visibleIndex = index - visibleStart;
-                const visibleCount = modalStackEntries.length - visibleStart;
-                const offset = visibleIndex === visibleCount - 1 ? 0 : -(visibleCount - visibleIndex - 1) * 24;
                 return renderModalWindow(modalId, modal, isDynamic, isActive, {
-                    transform: `translate(${offset}px, ${offset}px)`,
                     zIndex: index + 1,
                 });
             }

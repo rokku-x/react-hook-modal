@@ -162,8 +162,8 @@ describe('BaseModalRenderer', () => {
         expect(exclusive).toHaveAttribute('aria-hidden', 'false')
         expect(above).not.toHaveAttribute('inert')
         expect(above).toHaveAttribute('aria-hidden', 'false')
-        expect(exclusive.style.transform).toBe('translate(-24px, -24px)')
-        expect(above.style.transform).toBe('translate(0px, 0px)')
+        expect(exclusive.style.transform).toBe('')
+        expect(above.style.transform).toBe('')
 
         act(() => {
             result.current.store.getState().actions.popModal('exclusive')
