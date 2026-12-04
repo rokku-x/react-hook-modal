@@ -12,7 +12,6 @@ describe('BaseModalRenderer', () => {
     beforeEach(() => {
         document.body.innerHTML = ''
         document.body.className = ''
-        document.body.removeAttribute('inert')
     })
 
     it('should render without crashing', () => {
@@ -327,7 +326,7 @@ describe('BaseModalRenderer', () => {
         }
     })
 
-    it('should support inert attribute application when a modal is opened', async () => {
+    it('should not set the inert attribute on body when a modal is opened', async () => {
         const rendererId = makeRendererId()
 
         function InertTest() {
@@ -344,10 +343,12 @@ describe('BaseModalRenderer', () => {
         render(<InertTest />)
         await userEvent.click(screen.getByText('Open'))
 
-        expect(document.body.hasAttribute('inert')).toBe(true)
+        expect(screen.getByTestId('inert-modal')).toBeTruthy()
+        expect(document.body.hasAttribute('inert')).toBe(false)
+
     })
 
-    it('should remove inert from body and close the modal when Escape is pressed', async () => {
+    it('should close the modal when Escape is pressed', async () => {
         const rendererId = makeRendererId()
 
         function EscapeTest() {
@@ -364,7 +365,6 @@ describe('BaseModalRenderer', () => {
         render(<EscapeTest />)
         await userEvent.click(screen.getByText('Open'))
 
-        expect(document.body.hasAttribute('inert')).toBe(true)
         expect(screen.getByTestId('escape-modal')).toBeTruthy()
 
         const dialog = document.body.querySelector('dialog.renderer-wrapper') as HTMLDialogElement
@@ -372,8 +372,65 @@ describe('BaseModalRenderer', () => {
             dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
         })
 
-        expect(document.body.hasAttribute('inert')).toBe(false)
         expect(screen.queryByTestId('escape-modal')).toBeNull()
+    })
+
+    it('should keep the modal open when Escape is disabled', async () => {
+        const rendererId = makeRendererId()
+
+        function EscapeDisabledTest() {
+            const [showModal] = useStaticModal({ rendererId })
+
+            return (
+                <div>
+                    <button onClick={() => showModal(<div data-testid="escape-disabled-modal">Modal</div>, 'escape-disabled-modal')}>Open</button>
+                    <BaseModalRenderer id={rendererId} disableEscapeKey />
+                </div>
+            )
+        }
+
+        render(<EscapeDisabledTest />)
+        await userEvent.click(screen.getByText('Open'))
+
+        const dialog = document.body.querySelector('dialog.renderer-wrapper') as HTMLDialogElement
+        const cancelEvent = new Event('cancel', { cancelable: true })
+        act(() => {
+            dialog.dispatchEvent(cancelEvent)
+        })
+
+        expect(cancelEvent.defaultPrevented).toBe(true)
+        expect(screen.getByTestId('escape-disabled-modal')).toBeTruthy()
+    })
+
+    it('should disable Escape only for a modal with the option', async () => {
+        const rendererId = makeRendererId()
+
+        function PerModalEscapeTest() {
+            const [showModal] = useStaticModal({ rendererId })
+
+            return (
+                <div>
+                    <button onClick={() => showModal(<div data-testid="protected-modal">Protected</div>, 'protected-modal', { disableEscapeKey: true })}>Open protected</button>
+                    <button onClick={() => showModal(<div data-testid="dismissible-modal">Dismissible</div>, 'dismissible-modal')}>Open dismissible</button>
+                    <BaseModalRenderer id={rendererId} />
+                </div>
+            )
+        }
+
+        render(<PerModalEscapeTest />)
+        await userEvent.click(screen.getByText('Open protected'))
+
+        const dialog = document.body.querySelector('dialog.renderer-wrapper') as HTMLDialogElement
+        act(() => {
+            dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+        })
+        expect(screen.getByTestId('protected-modal')).toBeTruthy()
+
+        await userEvent.click(screen.getByText('Open dismissible'))
+        act(() => {
+            dialog.dispatchEvent(new Event('cancel', { cancelable: true }))
+        })
+        expect(screen.queryByTestId('dismissible-modal')).toBeNull()
     })
 
     it('should accept combined styling props', () => {

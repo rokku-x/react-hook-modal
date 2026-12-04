@@ -29,7 +29,7 @@ pnpm add @rokku-x/react-hook-modal
 - 🔹 **Versatile Overlays** - Use it to build dialogs, alerts, popups, prompts, forms, loading spinners, UI blockers, and more.
 - ✨ **Auto-injected Styles** - CSS automatically injected, no separate import needed
 - 🪶 **Lightweight** - Under 3 kB gzipped, tree-shakeable with modular build
-- ♿ **Accessibility** - Built-in support for scroll prevention and inert attribute
+- ♿ **Accessibility** - Built-in support for scroll prevention and native `<dialog>` focus trapping
 
 ### Use Cases
 
@@ -119,6 +119,7 @@ The main component that renders all modals in your application. Must be mounted 
 | `windowClassName` | `string` | `undefined` | CSS class applied to each modal window |
 | `windowStyle` | `CSSProperties` | `undefined` | Inline styles for each modal window |
 | `disableBackgroundScroll` | `boolean` | `true` | Prevents body scroll when modal is open |
+| `disableEscapeKey` | `boolean` | `false` | Prevents the Escape key from closing the active modal |
 
 #### Render Modes
 
@@ -245,6 +246,22 @@ showExclusive(<div>Exclusive content</div>, 'exclusive-modal', { exclusive: true
 const [renderExclusive, showExclusiveDynamic] = useDynamicModal({ exclusive: true })
 showExclusiveDynamic()
 showExclusiveDynamic({ exclusive: false })
+```
+
+### Disable Escape for a modal
+
+Use `disableEscapeKey: true` to prevent Escape from dismissing a specific modal. A modal-level setting overrides the `BaseModalRenderer` setting:
+
+```tsx
+<BaseModalRenderer disableEscapeKey />
+
+const [showProtected] = useStaticModal()
+showProtected(<div>Protected content</div>, 'protected-modal', {
+  disableEscapeKey: true
+})
+
+const [renderProtected, showProtectedDynamic] = useDynamicModal()
+showProtectedDynamic({ disableEscapeKey: true })
 ```
 
 ### useDynamicModal

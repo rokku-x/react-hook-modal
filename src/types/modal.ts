@@ -26,6 +26,8 @@ export type AcceptableElement = ReactNode | (() => ReactNode);
 export type ModalOptions = {
     /** When true, modals beneath this modal are hidden in STACKED render mode. */
     exclusive?: boolean
+    /** When true, this modal cannot be dismissed with the Escape key. */
+    disableEscapeKey?: boolean
 }
 
 /**

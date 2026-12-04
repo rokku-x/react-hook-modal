@@ -49,9 +49,14 @@ export interface BaseModalRendererProps {
      * @default true
      */
     disableBackgroundScroll?: boolean
+    /**
+     * Prevents the Escape key from closing the active modal.
+     * @default false
+     */
+    disableEscapeKey?: boolean
 }
 
-export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED, style, className, windowClassName, windowStyle, disableBackgroundScroll = true }: BaseModalRendererProps) {
+export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED, style, className, windowClassName, windowStyle, disableBackgroundScroll = true, disableEscapeKey = false }: BaseModalRendererProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const modalWindowRefs = useRef<Map<string, HTMLDivElement>>(new Map());
     const { setIsMounted, setModalWindowRefRef, modalStackMap, currentModalId, store } = useBaseModalInternal({ rendererId: id });
@@ -81,7 +86,6 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
         if (activeModalId !== undefined) {
             prevActiveElement.current = document.activeElement as HTMLElement | null;
             dialogRef.current?.showModal();
-            document.body.setAttribute('inert', 'true');
 
             if (disableBackgroundScroll) {
                 document.body.classList.add('hook-modal-open');
@@ -90,7 +94,6 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
             modalWindowRefs.current.get(activeModalId)?.focus();
         } else {
             dialogRef.current?.close();
-            document.body.removeAttribute('inert');
 
             if (disableBackgroundScroll) {
                 document.body.classList.remove('hook-modal-open');
@@ -106,9 +109,12 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
 
         const handleCancel = (event: Event) => {
             event.preventDefault();
+
             const state = store.getState();
             const activeModalId = state.currentModalId ?? Array.from(state.modalStackMap.keys()).pop();
             if (activeModalId !== undefined) {
+                const modalEntry = state.modalStackMap.get(activeModalId);
+                if (modalEntry?.[2]?.disableEscapeKey ?? disableEscapeKey) return;
                 state.actions.popModal(activeModalId);
             }
         };
@@ -117,7 +123,7 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
         return () => {
             dialog.removeEventListener('cancel', handleCancel);
         };
-    }, [store, modalStackEntries.length]);
+    }, [store, modalStackEntries.length, disableEscapeKey]);
 
     const refCallback = useCallback((node: HTMLDivElement | null, modalId: string) => {
         if (node) {

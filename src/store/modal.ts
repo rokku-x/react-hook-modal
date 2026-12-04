@@ -67,7 +67,10 @@ function createStore(instanceId: string = "default") {
                     return modalId;
                 }
                 set((state) => {
-                    const item: ModalEntry = [el, isDynamic, { exclusive: options?.exclusive === true }];
+                    const item: ModalEntry = [el, isDynamic, {
+                        ...options,
+                        exclusive: options?.exclusive === true,
+                    }];
                     const newMap = new Map(state.modalStackMap);
                     newMap.set(modalId, item);
                     return { modalStackMap: newMap, currentModalId: modalId };

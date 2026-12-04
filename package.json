@@ -8,11 +8,9 @@
   },
   "main": "dist/index.cjs.js",
   "module": "dist/index.esm.js",
-  "style": "dist/react-hook-modal.css",
-  "types": "dist/index.d.ts",
   "devDependencies": {
     "@changesets/cli": "^2.29.8",
-    "@playwright/test": "^1.58.1",
+    "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^6.0.0",
     "@testing-library/react": "^14.0.0",
     "@testing-library/user-event": "^14.5.2",
@@ -22,7 +20,7 @@
     "@vitejs/plugin-react": "^5.0.4",
     "clean-package": "^2.2.0",
     "jsdom": "^27.4.0",
-    "playwright": "^1.58.1",
+    "playwright": "^1.65.2",
     "rollup-plugin-preserve-directives": "^0.4.0",
     "terser": "^5.46.0",
     "typescript": "^5.0.0",
@@ -47,6 +45,22 @@
   },
   "bugs": {
     "url": "https://github.com/rokku-x/react-hook-modal/issues"
+  },
+  "clean-package": {
+    "remove": [
+      "devDependencies",
+      "scripts",
+      "tests",
+      "playwright.config.ts",
+      "tsconfig.json",
+      ".npmignore",
+      ".gitignore",
+      ".vscode",
+      "screenshots",
+      ".changeset",
+      "publishConfig",
+      "clean-package"
+    ]
   },
   "description": "A lightweight, powerful, and flexible React modal hook library that supports stacking and multi-window modals, with multiple rendering modes, dynamic and static modal support.",
   "files": [
@@ -94,7 +108,8 @@
     "postpack": "clean-package restore",
     "dev": "vite",
     "preview": "vite preview",
-    "screenshot": "playwright test",
+    "screenshot": "playwright test --project=chromium",
+    "test:e2e": "playwright test --project=e2e-chromium --project=e2e-firefox --project=e2e-webkit",
     "screenshot:examples": "node ./scripts/screenshot-examples.cjs",
     "test": "vitest",
     "typecheck": "tsc --noEmit",
@@ -102,27 +117,13 @@
     "version:changeset": "changeset version",
     "publish:changeset": "changeset publish --access public"
   },
-  "clean-package": {
-    "remove": [
-      "devDependencies",
-      "scripts",
-      "tests",
-      "playwright.config.ts",
-      "tsconfig.json",
-      ".npmignore",
-      ".gitignore",
-      ".vscode",
-      "screenshots",
-      ".changeset",
-      "publishConfig",
-      "clean-package"
-    ]
-  },
   "sideEffects": [
     "*.css",
     "*.css*",
     "*.scss"
   ],
+  "style": "dist/react-hook-modal.css",
+  "types": "dist/index.d.ts",
   "typesVersions": {
     "*": {
       "*": [
