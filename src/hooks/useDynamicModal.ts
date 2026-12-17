@@ -61,10 +61,14 @@ export default function useDynamicModal({ rendererId, exclusive: hookExclusive =
     }
 
     const showModal: ShowDynamicModalFn = (options) => {
-        const exclusive = options && 'exclusive' in options
-            ? options.exclusive ?? hookExclusive ?? false
-            : hookExclusive ?? false;
-        return pushModal(id, null, true, { exclusive });
+        const modalOptions = options && ('exclusive' in options || 'disableEscapeKey' in options)
+            ? options
+            : undefined;
+        const exclusive = modalOptions?.exclusive ?? hookExclusive ?? false;
+        return pushModal(id, null, true, {
+            exclusive,
+            disableEscapeKey: modalOptions?.disableEscapeKey,
+        });
     }
 
     const closeModal = () => {

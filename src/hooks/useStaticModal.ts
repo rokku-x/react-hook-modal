@@ -52,7 +52,7 @@ export default function useStaticModal({ element, rendererId, exclusive: hookExc
     const showModal: ShowModalFn = (el?: AcceptableElement, sId: boolean | string = id, options?: ModalOptions) => {
         let instanceId = typeof sId === "string" ? sId : sId === true ? randomId(4) : id;
         const exclusive = options?.exclusive ?? hookExclusive ?? false;
-        pushModal(instanceId, el !== undefined ? el : element, false, { exclusive });
+        pushModal(instanceId, el !== undefined ? el : element, false, { ...options, exclusive });
         return instanceId;
     }
 
