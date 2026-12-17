@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 import '@testing-library/jest-dom'
-import { render, screen, renderHook, act } from '@testing-library/react'
+import { render, screen, renderHook, act, fireEvent } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import BaseModalRenderer from '../BaseModalRenderer'
+import ModalBackdrop from '../ModalBackdrop'
+import ModalWindow from '../ModalWindow'
 import { RenderMode, useBaseModalInternal } from '@/hooks/useBaseModal'
 import useStaticModal from '@/hooks/useStaticModal'
 
@@ -12,6 +14,58 @@ describe('BaseModalRenderer', () => {
     beforeEach(() => {
         document.body.innerHTML = ''
         document.body.className = ''
+    })
+
+    it('should not close the backdrop when a press starts inside the window and ends on the backdrop', () => {
+        const onBackdropClick = vi.fn()
+        render(
+            <ModalBackdrop onClick={onBackdropClick}>
+                <ModalWindow data-testid="window">
+                    <span data-testid="inside">Content</span>
+                </ModalWindow>
+            </ModalBackdrop>
+        )
+
+        const backdrop = document.querySelector('.hook-modal-backdrop') as HTMLElement
+        fireEvent.mouseDown(screen.getByTestId('inside'))
+        fireEvent.mouseUp(backdrop)
+        fireEvent.click(backdrop)
+
+        expect(onBackdropClick).not.toHaveBeenCalled()
+    })
+
+    it('should close the backdrop on a press that starts and ends on the backdrop', () => {
+        const onBackdropClick = vi.fn()
+        render(
+            <ModalBackdrop onClick={onBackdropClick}>
+                <ModalWindow>Content</ModalWindow>
+            </ModalBackdrop>
+        )
+
+        const backdrop = document.querySelector('.hook-modal-backdrop') as HTMLElement
+        fireEvent.mouseDown(backdrop)
+        fireEvent.mouseUp(backdrop)
+        fireEvent.click(backdrop)
+
+        expect(onBackdropClick).toHaveBeenCalledTimes(1)
+    })
+
+    it('should not close the backdrop when a press starts on the backdrop and ends inside the window', () => {
+        const onBackdropClick = vi.fn()
+        render(
+            <ModalBackdrop onClick={onBackdropClick}>
+                <ModalWindow>
+                    <span data-testid="inside">Content</span>
+                </ModalWindow>
+            </ModalBackdrop>
+        )
+
+        const backdrop = document.querySelector('.hook-modal-backdrop') as HTMLElement
+        fireEvent.mouseDown(backdrop)
+        fireEvent.mouseUp(screen.getByTestId('inside'))
+        fireEvent.click(backdrop)
+
+        expect(onBackdropClick).not.toHaveBeenCalled()
     })
 
     it('should render without crashing', () => {
