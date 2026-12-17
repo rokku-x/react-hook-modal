@@ -108,6 +108,7 @@ export default function BaseModalRenderer({ id, renderMode = RenderMode.STACKED,
         if (!dialog) return;
 
         const handleCancel = (event: Event) => {
+            if (event.target !== dialog) return;
             event.preventDefault();
 
             const state = store.getState();

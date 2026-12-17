@@ -433,6 +433,31 @@ describe('BaseModalRenderer', () => {
         expect(screen.queryByTestId('dismissible-modal')).toBeNull()
     })
 
+    it('should ignore cancel events bubbling from descendants', async () => {
+        const rendererId = makeRendererId()
+
+        function DescendantCancelTest() {
+            const [showModal] = useStaticModal({ rendererId })
+
+            return (
+                <div>
+                    <button onClick={() => showModal(<input data-testid="file-input" type="file" />, 'descendant-cancel-modal')}>Open</button>
+                    <BaseModalRenderer id={rendererId} />
+                </div>
+            )
+        }
+
+        render(<DescendantCancelTest />)
+        await userEvent.click(screen.getByText('Open'))
+
+        const input = screen.getByTestId('file-input')
+        act(() => {
+            input.dispatchEvent(new Event('cancel', { cancelable: true, bubbles: true }))
+        })
+
+        expect(screen.getByTestId('file-input')).toBeTruthy()
+    })
+
     it('should accept combined styling props', () => {
         render(
             <div>
