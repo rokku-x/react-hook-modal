@@ -1,5 +1,11 @@
 # @rokku-x/react-hook-modal
 
+## 0.11.3
+
+### Patch Changes
+
+- 673e0d1: fix(modal): keep modal open when a drag starts inside the window and ends on the backdrop
+
 ## 0.11.2
 
 ### Patch Changes
