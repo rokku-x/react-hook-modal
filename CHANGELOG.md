@@ -1,5 +1,11 @@
 # @rokku-x/react-hook-modal
 
+## 0.11.2
+
+### Patch Changes
+
+- a552e13: fix(modal): ignore cancel events from descendant elements so cancelling a file input picker no longer closes the modal
+
 ## 0.11.1
 
 ### Patch Changes
