@@ -115,7 +115,7 @@
     "typecheck": "tsc --noEmit",
     "changeset": "changeset",
     "version:changeset": "changeset version",
-    "publish:changeset": "changeset publish --access public"
+    "publish:changeset": "changeset publish"
   },
   "sideEffects": [
     "*.css",
